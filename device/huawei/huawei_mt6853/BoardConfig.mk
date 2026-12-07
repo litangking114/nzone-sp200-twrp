@@ -65,21 +65,15 @@ TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
 TARGET_SCREEN_DENSITY := 480
 
 # TWRP
+# 注意：TWRP 的 TW_INCLUDE_* 很多是 ifneq(...,) 判断；写 false 仍算非空，
+# 会把 crypto/vold/fastbootd 等模块拉进来。这里直接不定义 = 关闭。
 TW_THEME := portrait_hdpi
-TW_EXTRA_LANGUAGES := false
-TW_INCLUDE_CRYPTO := false
-TW_INCLUDE_FBE := false
-TW_INCLUDE_FBE_METADATA_DECRYPT := false
 TW_EXCLUDE_MTP := true
 TW_EXCLUDE_TWRPAPP := true
 TW_EXCLUDE_APEX := true
 TW_USE_TOOLBOX := true
 TW_NO_SCREEN_BLANK := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_INCLUDE_FASTBOOTD := false
-TW_INCLUDE_NTFS_3G := false
-TW_INCLUDE_FUSE_EXFAT := false
 TW_NO_EXFAT_FUSE := true
 
 # 不让构建系统生成 AVB/footer（最终镜像是未签名 ramdisk）
-BOARD_AVB_ENABLE := false
