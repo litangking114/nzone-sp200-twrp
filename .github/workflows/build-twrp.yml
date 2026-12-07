@@ -1,0 +1,156 @@
+name: Build TWRP recovery_ramdisk (NZONE SP200)
+
+# 手动触发：Actions -> Build TWRP recovery_ramdisk -> Run workflow
+# 产物：twrp_recovery_ramdisk.img（33,554,432 B，v0/kernel_size=0）+ manifest
+on:
+  workflow_dispatch:
+    inputs:
+      twrp_branch:
+        description: "TWRP minimal manifest branch"
+        required: true
+        default: "twrp-11"
+        type: choice
+        options:
+          - twrp-11
+      jobs:
+        description: "Parallel build jobs (GitHub runner has 2 cores; 2 is safe)"
+        required: true
+        default: "2"
+      gzip_level:
+        description: "Ramdisk gzip level (1-9)"
+        required: true
+        default: "9"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: twrp-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # ubuntu-20.04 已退役；22.04 + 下面的依赖/swap/磁盘清理可完成 TWRP 11 构建。
+    # 如果构建在 7GB RAM 下 OOM，优先加大 swap 或改用 larger runner。
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        # GitHub 标准 runner 只有约 14GB 可用；这个 action 通常能腾出 25-35GB。
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+
+      - name: Install build dependencies
+        run: |
+          set -ex
+          sudo apt-get update
+          sudo apt-get install -y \
+            git gnupg flex bison build-essential zip curl unzip \
+            zlib1g-dev gcc-multilib g++-multilib libc6-dev-i386 \
+            lib32z1 lib32stdc++6 libssl-dev libxml2-utils xsltproc \
+            fontconfig python3 python3-pip rsync bc ccache cpio schedtool imagemagick lz4 zstd \
+            libncurses-dev libtinfo-dev
+          # Android 11 的一些 host 工具仍引用 ncurses5；22.04 没有就跳过，
+          # 大多数 TWRP 11 构建用 libncurses-dev 也能过。
+          sudo apt-get install -y libncurses5 libncurses5-dev libtinfo5 || true
+          sudo apt-get install -y lib32ncurses5-dev || sudo apt-get install -y lib32ncurses-dev || true
+          sudo apt-get install -y openjdk-11-jdk || true
+
+      - name: Add swap
+        run: |
+          set -ex
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+          df -h /
+
+      - name: Set up repo
+        run: |
+          set -ex
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > "$HOME/bin/repo"
+          chmod a+x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/repo" --version
+
+      - name: Configure git
+        run: |
+          set -ex
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Sync TWRP source
+        run: |
+          set -ex
+          mkdir -p "$HOME/twrp"
+          cd "$HOME/twrp"
+          repo init --depth=1 \
+            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git \
+            -b "${{ inputs.twrp_branch }}"
+          repo sync -c -j2 --force-sync --no-clone-bundle --no-tags
+          df -h /
+
+      - name: Copy device tree
+        run: |
+          set -ex
+          mkdir -p "$HOME/twrp/device/huawei"
+          cp -a "$GITHUB_WORKSPACE/device/huawei/huawei_mt6853" "$HOME/twrp/device/huawei/"
+          ls -l "$HOME/twrp/device/huawei/huawei_mt6853/prebuilt/kernel"
+          ls -l "$HOME/twrp/device/huawei/huawei_mt6853/recovery/root"
+
+      - name: Build recoveryimage
+        run: |
+          set -ex
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cd "$HOME/twrp"
+          source build/envsetup.sh
+          lunch twrp_huawei_mt6853-eng
+          mka recoveryimage -j"${{ inputs.jobs }}" 2>&1 | tee "$GITHUB_WORKSPACE/out/build.log"
+          ls -lh out/target/product/huawei_mt6853/recovery.img
+
+      - name: Repack to stock 32MB ramdisk-only
+        run: |
+          set -ex
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          python3 tools/repack_twrp.py \
+            --twrp-image "$HOME/twrp/out/target/product/huawei_mt6853/recovery.img" \
+            --stock-image "" \
+            --stock-header "$GITHUB_WORKSPACE/assets/stock/recovery_ramdisk_header.bin" \
+            --gzip-level "${{ inputs.gzip_level }}" \
+            --out "$GITHUB_WORKSPACE/out/twrp_recovery_ramdisk.img"
+          ls -lh "$GITHUB_WORKSPACE/out"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-recovery-ramdisk-${{ github.run_number }}
+          path: |
+            out/twrp_recovery_ramdisk.img
+            out/twrp_recovery_ramdisk.img.manifest.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ github.run_number }}
+          path: |
+            ${{ github.workspace }}/out/build.log
+            ${{ github.workspace }}/out/twrp_recovery_ramdisk.img.manifest.txt
+          if-no-files-found: ignore
+          retention-days: 7

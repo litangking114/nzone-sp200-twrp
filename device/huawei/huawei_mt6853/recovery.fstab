@@ -1,0 +1,25 @@
+# TWRP v2 fstab (device first) for NZONE S7 Pro / COCO-AN00
+# 注意：v2 的 flags 列以 flags= 开头，多个 flag 用逗号分隔。
+
+# --- 原始分区 ---
+/dev/block/by-name/boot             /boot              emmc   defaults                         flags=backup=1,flashimg=1
+/dev/block/by-name/recovery         /recovery          emmc   defaults                         flags=backup=1,flashimg=1
+/dev/block/by-name/recovery_ramdisk /recovery_ramdisk  emmc   defaults                         flags=backup=1,flashimg=1
+/dev/block/by-name/dtbo             /dtbo              emmc   defaults                         flags=backup=1,flashimg=1
+/dev/block/by-name/vbmeta           /vbmeta            emmc   defaults                         flags=backup=1,flashimg=1
+/dev/block/by-name/misc             /misc              emmc   defaults                         defaults
+
+# --- 文件系统 ---
+/dev/block/by-name/metadata         /metadata          ext4   noatime,nosuid,nodev,discard     flags=backup=1,wait
+/dev/block/by-name/cache            /cache             ext4   noatime,nosuid,nodev,discard     flags=wipeingui,wait
+/dev/block/by-name/userdata         /data              f2fs   noatime,nosuid,nodev,discard     flags=display="Data",wipeingui,wait
+
+# --- super 逻辑分区：原生 liblp ---
+# 挂载点必须与逻辑分区同名；vendor 故意不写（/vendor 留给 LK merge 的 recovery_vendor）
+/dev/block/by-name/system           /system            ext4   ro                               flags=logical,backup=1,wait
+/dev/block/by-name/hw_product       /hw_product        erofs  ro                               flags=logical,backup=1,wait
+/dev/block/by-name/cust             /cust              erofs  ro                               flags=logical,backup=1,wait
+/dev/block/by-name/odm              /odm               erofs  ro                               flags=logical,backup=1,wait
+
+# --- 可选：外置存储（有卡/OTG 时由 vold 管理；没有也不影响） ---
+# /devices/platform/11230000.mmc*   /external_sd      auto   defaults                         flags=removable,storage

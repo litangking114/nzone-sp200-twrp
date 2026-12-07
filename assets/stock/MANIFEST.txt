@@ -1,0 +1,23 @@
+Stock assets for NZONE S7 Pro TWRP repack
+generated: 2026-12-07T10:15:50
+
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855           0  MANIFEST.txt
+e8c4d66f48db83a2f9531f59a5021508d9fc08cb0a4731d9c2c306c941620dfb      789648  fsck.f2fs_s
+694cb2bfbb24d07f3111f76ee4d61de0f6d2ccb025d2c78124cc89656a439aea      660792  mkfs.f2fs
+1c354a35bb820079a9140ec43d0db7ce2434ec352c5f30239205bcd94fa9d264       44746  plat_file_contexts
+cf1c8d9d6c0c161ae3eb5df42136785906c6570d1a2bfbec0e8a140897f246db        8331  plat_hwservice_contexts
+a37130cff838acb20d6adc16e9c879e5026fe36de40e1b8a35f0e4183d262fca       59505  plat_property_contexts
+86e9bc522183750d0d856c1c4dbc55af456200153863aede451a5894b3bdcd95        1979  plat_seapp_contexts
+e39836ba7ebcf39f9f6992721710c0fd43ca66061fc52a9bc6ff225389647d44       30987  plat_service_contexts
+918c97d277891d1a449eaa07678bdb79b557fc8a114f8ba5a57f4d26af724afc        7253  prop.default
+7c7f2b303163f690aaf77e804fe3db429be3b07b35e51e96bc69302a1fad296b        2048  recovery_ramdisk_header.bin
+10dce8e6fb7a8f441334cd8212362f9a427b187a6a96fd9d21a0d05fb3a3f05e      594664  resizf2fs
+e9a86227649c809d7941d32cf6d4019dd2ccc5db5b4faaa2d554e98178dda349     1153878  sepolicy
+87e41e051d8ef303eb2b8d6c6cac1488189ec01667eead3ada3c83121d25a85f       80821  vendor_file_contexts
+ca06f25b848e844a10cb191e62a02e1330c8c93e2f963142c69ff1dc0fb39509       11215  vendor_hwservice_contexts
+9fc60eb9c7540b50f0a8080305fc4202c9085caf9bc5804c0de1ef28f5820298       48816  vendor_property_contexts
+8399d1f0c0a2d6d481ceae1beaa672584fd6bf1f92eeac72db0c4f2aa0519241         479  vendor_seapp_contexts
+f1d0cc3d0fdd6f245a1c231e502ddc3d0beaf6c8672f73f2771ff4e7e075e952         309  vndservice_contexts
+
+kernel: c3c3ea3e69c2ffd83fa219d662799dfad6d6dda69ac434d3e976afb9a929e62f  20266069
+vendor_cpio: 605bc746ce4c42590c8cc6d52f488aacb5dd57bc0cfe69997d8a2684d09c534a  33368064

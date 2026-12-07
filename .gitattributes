@@ -1,0 +1,13 @@
+# 统一 LF，避免 Windows 上编辑后 shell/rc 带 CRLF
+* text=auto eol=lf
+
+# 二进制（不要做换行/文本转换）
+*.img binary
+*.bin binary
+*.gz binary
+*.zip binary
+device/huawei/huawei_mt6853/prebuilt/kernel binary
+assets/stock/mkfs.f2fs binary
+assets/stock/fsck.f2fs_s binary
+assets/stock/resizf2fs binary
+assets/stock/sepolicy binary

@@ -1,0 +1,13 @@
+# 本地解包/中间产物（不要推到 GitHub）
+work/
+out/
+__pycache__/
+*.pyc
+*.pyo
+
+# 大文件 stock dump（baseline 在 NZONE/ROM 下，不进本仓库）
+*.cpio
+
+# 本地文章原文，不随构建仓库发布
+info.txt
+info1.txt
