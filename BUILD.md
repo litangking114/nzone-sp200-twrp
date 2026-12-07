@@ -214,6 +214,11 @@ twrp-recovery-ramdisk-<run_number>.zip
 
 ## 4.6 Action-TWRP-Builder 路线（教程同款，推荐）
 
+> **2026-12-07 已成功跑通一次**：Action run `47736925204`（fork 的 Recovery Build）→ Release tag `47736925204` 的 `recovery.img`（37,175,296 B）→ 本地 repack 产出
+> `out/twrp_recovery_ramdisk.img`（33,554,432 B，sha256 `f8b581096a7b86f7cdec96179d09e953d3911b5821f7d0145626ab66a2d75869`）。
+> 注意 TWRP 11 的 init.rc 实际在 `system/etc/init/hw/init.rc`，repack 脚本已兼容并额外加 `/init.rc` 软链。
+
+
 如果按 info1.txt 的教程走，不用本仓库的 workflow，而是 fork
 `momo54181/Action-TWRP-Builder`，让它去 clone 一个**扁平设备树仓库**：
 
