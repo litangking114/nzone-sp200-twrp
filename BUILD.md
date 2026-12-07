@@ -212,6 +212,43 @@ twrp-recovery-ramdisk-<run_number>.zip
 
 ---
 
+## 4.6 Action-TWRP-Builder 路线（教程同款，推荐）
+
+如果按 info1.txt 的教程走，不用本仓库的 workflow，而是 fork
+`momo54181/Action-TWRP-Builder`，让它去 clone 一个**扁平设备树仓库**：
+
+- 设备树仓库：`https://github.com/litangking114/nzone-sp200-twrp-device`
+- Action 仓库：`https://github.com/litangking114/Action-TWRP-Builder`（已 fork）
+
+在 fork 的 **Actions → Recovery Build → Run workflow** 填：
+
+| 输入 | 值 |
+|---|---|
+| `MANIFEST_URL` | `https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp` |
+| `MANIFEST_BRANCH` | `twrp-11` |
+| `DEVICE_TREE_URL` | `https://github.com/litangking114/nzone-sp200-twrp-device` |
+| `DEVICE_TREE_BRANCH` | `main` |
+| `DEVICE_PATH` | `device/huawei/huawei_mt6853` |
+| `COMMON_TREE_URL` | 留空 |
+| `COMMON_PATH` | 留空 |
+| `DEVICE_NAME` | `huawei_mt6853` |
+| `MAKEFILE_NAME` | `twrp_huawei_mt6853` |
+| `BUILD_TARGET` | `recovery` |
+
+构建完成后 Action 会把 `recovery.img` 发到 **Release**。这个文件**不能直接刷**
+（含构建内核、不是 stock v0 ramdisk），下载后跑：
+
+```bash
+cd /mnt/d/Desktop/Zheteng/Andorid/Devices/NZONE/TWRP
+python3 tools/repack_twrp.py --twrp-image /path/to/recovery.img --out out/twrp_recovery_ramdisk.img
+```
+
+再按 §5 刷 `recovery_ramdisk`。
+
+> 与本仓库 `.github/workflows/build-twrp.yml` 的区别：Action-TWRP-Builder 只负责
+> 编译出 `recovery.img`，repack 在本地做；本仓库 workflow 则在云端直接 repack 成 32MB。
+> 教程路线不需要把 `tools/`、`assets/stock/` 放进设备树仓库。
+
 ## 5. 刷入 / 回滚（需要真机）
 
 ### 5.1 先备份当前 recovery_ramdisk
