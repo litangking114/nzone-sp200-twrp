@@ -106,18 +106,32 @@ def resolve_entry(rd: Ramdisk, name: str, depth: int = 0):
     return name, e.data
 
 
+def find_init_rc(rd: Ramdisk):
+    """TWRP 11 installs init.rc either at /init.rc or /system/etc/init/hw/init.rc."""
+    for name in ("init.rc", "system/etc/init/hw/init.rc"):
+        found = resolve_entry(rd, name)
+        if found is not None:
+            return found
+    return None
+
+
 def patch_init_rc(rd: Ramdisk) -> str:
-    found = resolve_entry(rd, "init.rc")
+    found = find_init_rc(rd)
     if found is None:
-        raise SystemExit("TWRP ramdisk has no /init.rc; this does not look like TWRP recovery")
+        raise SystemExit("TWRP ramdisk has no init.rc (root or system/etc/init/hw)")
     name, data = found
     text = data.decode("utf-8", "replace")
     new, n = re.subn(r"(setprop\s+sys\.usb\.configfs\s+)0\b", r"\g<1>1", text)
     if n == 0:
-        print("  WARN: no 'setprop sys.usb.configfs 0' in init.rc")
+        print(f"  WARN: no 'setprop sys.usb.configfs 0' in {name}")
     else:
-        print(f"  patched sys.usb.configfs 0 -> 1 ({n}x)")
+        print(f"  patched {name}: sys.usb.configfs 0 -> 1 ({n}x)")
     rd.set_file(name, new.encode("utf-8"), mode=0o750)
+    if name != "init.rc":
+        # Cover the case where the bootloader sets ro.boot.init_rc=/init.rc.
+        if rd.get("init.rc") is None:
+            rd.set_symlink("init.rc", "/" + name)
+            print("  + /init.rc -> /" + name)
     return name
 
 
@@ -383,7 +397,6 @@ def main() -> int:
         ocpio, ocomp = decompress_ramdisk(ob)
         ord_ = Ramdisk(read_cpio(ocpio))
         required = [
-            "init.rc",
             "sbin/recovery",
             "sbin/dmnodes.sh",
             "init.recovery.mt6853.rc",
@@ -400,9 +413,11 @@ def main() -> int:
         missing = [n for n in required if n not in ord_.entries]
         if missing:
             raise SystemExit(f"validation missing files: {missing}")
-        init_rc = ord_.require("init.rc").text()
-        if "sys.usb.configfs 1" not in init_rc:
-            raise SystemExit("init.rc was not patched to configfs=1")
+        init_found = find_init_rc(ord_)
+        if init_found is None:
+            raise SystemExit("output ramdisk has no init.rc")
+        if "sys.usb.configfs 1" not in init_found[1].decode("utf-8", "replace"):
+            raise SystemExit(f"{init_found[0]} was not patched to configfs=1")
         prop = ord_.require("prop.default").text()
         if "ro.adb.secure=0" not in prop:
             raise SystemExit("prop.default missing ro.adb.secure=0")
