@@ -23,6 +23,15 @@
 | `BUILD.md` | 本地 WSL 构建 + GitHub Actions 线上构建、重打包、刷入、失败分支 |
 | `.github/workflows/build-twrp.yml` | GitHub Actions 一键构建 workflow |
 
+## 云端编译（用户指定：Action-TWRP-Builder）
+
+- 扁平设备树仓库：`https://github.com/litangking114/nzone-sp200-twrp-device`
+- Fork：`https://github.com/litangking114/Action-TWRP-Builder`
+- 参数和步骤见 `BUILD.md` §4.6；产物 `recovery.img` 下载后还要用
+  `tools/repack_twrp.py` 转成 32MB 镜像。
+- 本仓库的 `.github/workflows/build-twrp.yml` 是另一种“云端直接 repack”方案，
+  按教程路线时**不使用**它。
+
 ## 快速自测
 
 ```bash
